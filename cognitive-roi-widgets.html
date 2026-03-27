@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cognitive ROI</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800;900&family=Archivo:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --blue: #2563ff;
+  --blue-l: #e8eeff;
+  --yellow: #ffd323;
+  --yellow-d: #a87c00;
+  --yellow-l: #fff9d6;
+  --red: #ff3b3b;
+  --red-l: #ffe8e8;
+  --green: #00c896;
+  --green-l: #e0faf3;
+  --purple: #7c3aff;
+  --purple-l: #f0ebff;
+  --orange: #ff7a00;
+  --bg: #f0f1f4;
+  --surface: #ffffff;
+  --text: #0f0f10;
+  --text2: #6b7280;
+  --text3: #b0b7c3;
+  --border: #e5e7eb;
+  --font: 'Cabinet Grotesk', sans-serif;
+  --body: 'Archivo', sans-serif;
+}
+
+body {
+  background: var(--bg);
+  font-family: var(--body);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 20px 100px;
+  gap: 0;
+}
+
+/* ── SCENE LABELS ── */
+.scene-label {
+  font-family: var(--font);
+  font-size: 10px; font-weight: 800;
+  color: var(--text3);
+  letter-spacing: 0.14em; text-transform: uppercase;
+  margin-bottom: 24px;
+}
+
+/* ═══════════════════════
+   TWO PHONES SIDE BY SIDE
+═══════════════════════ */
+.phones-row {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.phone-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.phone-col-label {
+  font-family: var(--font);
+  font-size: 10px; font-weight: 700;
+  color: var(--text3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ── PHONE FRAME ── */
+.phone {
+  width: 270px;
+  height: 580px;
+  background: #111113;
+  border-radius: 42px;
+  position: relative;
+  box-shadow:
+    0 0 0 1.5px #2a2a2e,
+    0 0 0 3px #111113,
+    0 0 0 4px #2a2a2e,
+    0 36px 72px rgba(0,0,0,0.28),
+    0 14px 28px rgba(0,0,0,0.14);
+  flex-shrink: 0;
+}
+
+.phone::before {
+  content: '';
+  position: absolute;
+  left: -4px; top: 90px;
+  width: 3px; height: 30px;
+  background: #2a2a2e;
+  border-radius: 2px 0 0 2px;
+  box-shadow: 0 42px 0 #2a2a2e, 0 78px 0 #2a2a2e;
+}
+.phone::after {
+  content: '';
+  position: absolute;
+  right: -4px; top: 112px;
+  width: 3px; height: 52px;
+  background: #2a2a2e;
+  border-radius: 0 2px 2px 0;
+}
+
+.screen {
+  position: absolute; inset: 0;
+  border-radius: 42px;
+  overflow: hidden;
+}
+
+.island {
+  position: absolute;
+  top: 11px; left: 50%;
+  transform: translateX(-50%);
+  width: 82px; height: 26px;
+  background: #111113;
+  border-radius: 99px; z-index: 100;
+}
+
+.statusbar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 48px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 20px 7px;
+  z-index: 10;
+}
+
+/* ═══════════════════════════════════
+   LOCK SCREEN
+═══════════════════════════════════ */
+.lock-screen {
+  position: absolute; inset: 0;
+  background: linear-gradient(160deg, #1a1f35 0%, #0f1220 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 56px;
+  overflow: hidden;
+}
+
+/* Subtle blur circles */
+.lock-screen::before {
+  content: '';
+  position: absolute;
+  width: 280px; height: 280px;
+  background: radial-gradient(circle, rgba(37,99,255,0.18), transparent 70%);
+  top: -60px; left: -60px;
+  pointer-events: none;
+}
+.lock-screen::after {
+  content: '';
+  position: absolute;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(255,211,35,0.12), transparent 70%);
+  bottom: 40px; right: -40px;
+  pointer-events: none;
+}
+
+.lock-date {
+  font-family: var(--font);
+  font-size: 12px; font-weight: 600;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 0.06em; text-transform: uppercase;
+  margin-bottom: 3px;
+  position: relative; z-index: 1;
+}
+.lock-time {
+  font-family: var(--font);
+  font-size: 58px; font-weight: 900;
+  color: white;
+  letter-spacing: -0.04em; line-height: 1;
+  margin-bottom: 22px;
+  position: relative; z-index: 1;
+}
+
+/* ── LOCK SCREEN WIDGET (small, 2x1) ── */
+.lock-widget {
+  width: 242px;
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 20px;
+  padding: 14px 16px;
+  position: relative; z-index: 1;
+  margin-bottom: 10px;
+}
+
+.lw-top {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.lw-brand {
+  display: flex; align-items: center; gap: 6px;
+}
+.lw-icon {
+  width: 20px; height: 20px;
+  border-radius: 6px; background: var(--blue);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font); font-size: 8px; font-weight: 900;
+  color: white;
+}
+.lw-name {
+  font-family: var(--font);
+  font-size: 11px; font-weight: 700;
+  color: rgba(255,255,255,0.7);
+}
+.lw-tag {
+  font-family: var(--font);
+  font-size: 9px; font-weight: 700;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 0.04em;
+}
+
+/* Mini bar chart in lock widget */
+.lw-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px; height: 36px;
+  margin-bottom: 8px;
+}
+.lw-bar-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  height: 100%;
+  justify-content: flex-end;
+}
+.lw-bar {
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  min-height: 4px;
+  transition: height 0.4s ease;
+}
+.lw-bar-lbl {
+  font-size: 7px; font-weight: 600;
+  color: rgba(255,255,255,0.35);
+  font-family: var(--font);
+}
+
+.lw-stats {
+  display: flex; gap: 12px;
+}
+.lw-stat {
+  display: flex; flex-direction: column; gap: 1px;
+}
+.lw-stat-num {
+  font-family: var(--font);
+  font-size: 15px; font-weight: 900;
+  color: white; line-height: 1;
+}
+.lw-stat-lbl {
+  font-size: 9px; font-weight: 500;
+  color: rgba(255,255,255,0.4);
+}
+
+/* ── LOCK SCREEN SQUARE WIDGET ── */
+.lock-widget-sq {
+  width: 242px;
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 20px;
+  padding: 14px 16px;
+  position: relative; z-index: 1;
+  display: flex; align-items: center; gap: 12px;
+}
+
+.lw-week {
+  flex: 1;
+}
+.lw-week-title {
+  font-family: var(--font);
+  font-size: 9px; font-weight: 700;
+  color: rgba(255,255,255,0.4);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
+.lw-week-dots {
+  display: flex; gap: 4px;
+}
+.lw-dot {
+  flex: 1; height: 5px; border-radius: 99px;
+}
+.dot-done { background: var(--blue); }
+.dot-today { background: var(--yellow); }
+.dot-empty { background: rgba(255,255,255,0.12); }
+
+.lw-divider { width: 1px; height: 36px; background: rgba(255,255,255,0.1); }
+
+.lw-corr-block {
+  text-align: center;
+}
+.lw-corr-num {
+  font-family: var(--font);
+  font-size: 22px; font-weight: 900;
+  color: var(--green); line-height: 1;
+}
+.lw-corr-lbl {
+  font-size: 8px; font-weight: 600;
+  color: rgba(255,255,255,0.35);
+  text-transform: uppercase; letter-spacing: 0.04em;
+  margin-top: 2px;
+}
+
+/* ═══════════════════════════════════
+   HOME SCREEN
+═══════════════════════════════════ */
+.home-screen {
+  position: absolute; inset: 0;
+  background: linear-gradient(160deg, #1a2540 0%, #0d1520 100%);
+  overflow-y: auto;
+  padding-top: 54px;
+}
+
+.home-screen::before {
+  content: '';
+  position: absolute;
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(37,99,255,0.15), transparent 70%);
+  top: -80px; right: -80px;
+  pointer-events: none;
+}
+
+/* ── 2x2 SQUARE WIDGET ── */
+.hw-square {
+  margin: 8px 10px 0;
+  width: calc(100% - 20px);
+  background: rgba(255,255,255,0.09);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 22px;
+  padding: 16px;
+  transform: scale(0.94); opacity: 0;
+  transition: all 0.45s cubic-bezier(.34,1.56,.64,1) 0.1s;
+}
+.hw-square.show { transform: scale(1); opacity: 1; }
+
+.hw-top {
+  display: flex; align-items: center;
+  justify-content: space-between; margin-bottom: 12px;
+}
+.hw-brand { display: flex; align-items: center; gap: 7px; }
+.hw-icon {
+  width: 26px; height: 26px; border-radius: 8px;
+  background: var(--blue);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font); font-size: 10px; font-weight: 900; color: white;
+}
+.hw-name { font-family: var(--font); font-size: 13px; font-weight: 800; color: white; }
+.hw-time { font-size: 10px; color: rgba(255,255,255,0.35); font-weight: 500; }
+
+/* Stats row inside home widget */
+.hw-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px; margin-bottom: 12px;
+}
+.hw-stat {
+  background: rgba(255,255,255,0.07);
+  border-radius: 12px; padding: 10px 10px;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.hw-stat-num {
+  font-family: var(--font);
+  font-size: 18px; font-weight: 900;
+  line-height: 1; margin-bottom: 2px;
+}
+.hw-stat-lbl {
+  font-size: 8px; font-weight: 600;
+  color: rgba(255,255,255,0.35);
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+
+/* Mini bar chart in home widget */
+.hw-chart-wrap {
+  height: 52px;
+  display: flex; align-items: flex-end;
+  gap: 4px; margin-bottom: 10px;
+}
+.hw-bar-col {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 3px;
+  height: 100%; justify-content: flex-end;
+}
+.hw-bar {
+  width: 100%; border-radius: 4px 4px 0 0;
+  min-height: 4px;
+}
+.hw-bar-day {
+  font-size: 7px; font-weight: 600;
+  color: rgba(255,255,255,0.3);
+  font-family: var(--font);
+}
+
+/* Week progress bar */
+.hw-week-row {
+  display: flex; gap: 4px;
+}
+.hw-wk-dot { flex: 1; height: 3px; border-radius: 99px; }
+.wk-done { background: var(--blue); }
+.wk-today { background: var(--yellow); }
+.wk-empty { background: rgba(255,255,255,0.12); }
+
+/* ── SMALL 1x1 WIDGETS ROW ── */
+.hw-smalls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 8px 10px 0;
+  opacity: 0; transform: translateY(8px);
+  transition: all 0.35s ease 0.3s;
+}
+.hw-smalls.show { opacity: 1; transform: translateY(0); }
+
+.hw-small {
+  background: rgba(255,255,255,0.09);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255,255,255,0.13);
+  border-radius: 18px;
+  padding: 14px;
+  display: flex; flex-direction: column;
+  justify-content: space-between;
+  height: 100px;
+}
+.hw-small-label {
+  font-size: 9px; font-weight: 700;
+  color: rgba(255,255,255,0.4);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  font-family: var(--font);
+}
+.hw-small-num {
+  font-family: var(--font);
+  font-size: 28px; font-weight: 900;
+  line-height: 1; letter-spacing: -0.02em;
+}
+.hw-small-sub {
+  font-size: 9px; color: rgba(255,255,255,0.35); font-weight: 500;
+}
+
+/* App icons */
+.home-app-grid {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 10px; padding: 12px 14px 0;
+  opacity: 0; transform: translateY(6px);
+  transition: all 0.3s ease 0.5s;
+}
+.home-app-grid.show { opacity: 1; transform: translateY(0); }
+.home-app-icon { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.h-ai-box { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.h-ai-lbl { font-size: 8px; color: rgba(255,255,255,0.5); font-weight: 500; }
+
+/* ── APP SCREEN ── */
+.app-screen {
+  position: absolute; inset: 0;
+  background: var(--bg);
+  overflow-y: auto;
+  transform: translateY(100%);
+  transition: transform 0.4s cubic-bezier(.32,.72,0,1);
+}
+.app-screen.open { transform: translateY(0); }
+
+.app-topbar {
+  background: white;
+  padding: 52px 16px 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  justify-content: space-between;
+  position: sticky; top: 0; z-index: 10;
+}
+.app-topbar-title {
+  font-family: var(--font);
+  font-size: 16px; font-weight: 900;
+  color: var(--text);
+}
+.app-close {
+  width: 28px; height: 28px;
+  border-radius: 99px;
+  background: var(--bg);
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; color: var(--text2);
+  transition: background 0.15s;
+}
+.app-close:hover { background: var(--border); }
+
+.app-inner { padding: 14px; }
+
+/* Mini stat cards in app */
+.app-mini-stats {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 8px; margin-bottom: 12px;
+}
+.ams {
+  background: white;
+  border: 1.5px solid var(--border);
+  border-radius: 14px; padding: 12px 10px;
+  text-align: center;
+}
+.ams-num { font-family: var(--font); font-size: 18px; font-weight: 900; margin-bottom: 2px; line-height: 1; }
+.ams-lbl { font-size: 8px; color: var(--text3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* App cards */
+.acard {
+  background: white;
+  border: 1.5px solid var(--border);
+  border-radius: 18px; padding: 16px;
+  margin-bottom: 10px;
+}
+.acard-lbl {
+  font-family: var(--font);
+  font-size: 9px; font-weight: 800;
+  color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em;
+  margin-bottom: 14px; display: flex; align-items: center; gap: 6px;
+}
+.acard-lbl::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* Sleep input */
+.sleep-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 12px; }
+.sleep-inp {
+  font-family: var(--font);
+  font-size: 52px; font-weight: 900;
+  color: var(--blue);
+  background: transparent; border: none; outline: none;
+  width: 120px; -moz-appearance: textfield;
+  letter-spacing: -0.03em;
+}
+.sleep-inp::placeholder { color: #b8ccff; }
+.sleep-inp::-webkit-inner-spin-button,
+.sleep-inp::-webkit-outer-spin-button { -webkit-appearance: none; }
+.sleep-unit2 { font-size: 12px; color: var(--text3); padding-bottom: 8px; }
+
+/* App range */
+input[type=range] {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 3px; border-radius: 99px; outline: none; cursor: pointer;
+}
+.ar-blue {
+  background: linear-gradient(90deg, var(--blue) calc(var(--p,30)*1%), var(--blue-l) calc(var(--p,30)*1%));
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: white; border: 2px solid var(--blue);
+  box-shadow: 0 1px 6px rgba(37,99,255,0.25);
+  cursor: pointer; transition: transform 0.12s;
+}
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.12); }
+
+.range-ends { display: flex; justify-content: space-between; margin: 4px 0 12px; }
+.range-ends span { font-size: 9px; color: var(--text3); }
+
+/* Quick btns */
+.qrow { display: flex; gap: 5px; flex-wrap: wrap; }
+.qb {
+  background: var(--blue-l); border: none;
+  border-radius: 99px; padding: 4px 10px;
+  font-family: var(--font); font-size: 10px; font-weight: 700;
+  color: var(--blue); cursor: pointer; transition: all 0.12s;
+}
+.qb:hover { background: var(--blue); color: white; }
+
+/* Eff buttons */
+.eff-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.eff-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 11px;
+  background: #f9fafb; border: 1.5px solid var(--border);
+  border-radius: 12px; cursor: pointer; transition: all 0.13s; width: 100%;
+}
+.eff-item:hover { border-color: #d1d5db; transform: translateX(2px); }
+.eff-item.sel { background: var(--sel-bg); border-color: var(--sel-border); transform: translateX(3px); }
+.ei-emo { font-size: 16px; }
+.ei-name { font-family: var(--font); font-size: 12px; font-weight: 700; flex: 1; color: var(--text); }
+.ei-dot {
+  width: 14px; height: 14px; border-radius: 50%;
+  border: 1.5px solid var(--border); font-size: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: transparent; transition: all 0.12s;
+}
+.eff-item.sel .ei-dot { background: var(--sel-accent); border-color: var(--sel-accent); color: white; }
+
+.log-btn {
+  width: 100%; padding: 12px;
+  background: var(--blue); color: white; border: none;
+  border-radius: 12px; font-family: var(--font);
+  font-size: 13px; font-weight: 800;
+  cursor: pointer; transition: all 0.13s;
+  box-shadow: 0 3px 12px rgba(37,99,255,0.25);
+}
+.log-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+.log-btn:active { transform: scale(0.98); }
+
+/* Chart in app */
+.empty-sm {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 8px; padding: 28px;
+}
+.empty-sm-icon {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: var(--blue-l);
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+}
+.empty-sm-txt { font-size: 11px; color: var(--text3); text-align: center; line-height: 1.4; }
+
+/* History */
+.hist-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.clr-btn {
+  font-family: var(--font); font-size: 9px; font-weight: 700;
+  color: var(--text3); background: none;
+  border: 1.5px solid var(--border); border-radius: 99px;
+  padding: 3px 10px; cursor: pointer; transition: all 0.12s;
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.clr-btn:hover { border-color: var(--red); color: var(--red); }
+
+.h-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid #f3f4f6;
+}
+.h-row:last-child { border-bottom: none; }
+.h-sleep-num { font-family: var(--font); font-size: 18px; font-weight: 900; color: var(--blue); min-width: 38px; }
+.h-unit { font-size: 9px; color: var(--text3); }
+.h-div { width: 1px; height: 22px; background: var(--border); }
+.h-emo { font-size: 14px; }
+.h-name { font-family: var(--font); font-size: 11px; font-weight: 700; }
+.h-date { font-size: 9px; color: var(--text3); margin-left: auto; }
+.no-hist { font-size: 11px; color: var(--text3); text-align: center; padding: 20px 0; }
+
+/* ── STATUS BAR ICONS ── */
+.s-time { font-family: var(--font); font-size: 13px; font-weight: 700; }
+.s-icons { display: flex; gap: 4px; align-items: center; }
+
+/* ── CONTROLS ── */
+.phone-controls {
+  display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
+  margin-bottom: 56px;
+}
+.ctrl {
+  padding: 8px 16px;
+  background: white; border: 1.5px solid var(--border);
+  border-radius: 99px; font-family: var(--font);
+  font-size: 11px; font-weight: 700;
+  color: var(--text2); cursor: pointer; transition: all 0.13s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.ctrl:hover { border-color: var(--blue); color: var(--blue); }
+.ctrl.active { background: var(--blue); color: white; border-color: var(--blue); }
+
+/* ═══════════════════════════════
+   FULL APP SECTION (below phones)
+═══════════════════════════════ */
+.full-app {
+  width: 100%; max-width: 800px;
+}
+
+.fa-header { margin-bottom: 32px; animation: up 0.5s ease both; }
+
+.fa-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font); font-size: 10px; font-weight: 800;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--blue); background: var(--blue-l);
+  border-radius: 99px; padding: 4px 12px; margin-bottom: 12px;
+}
+.fa-eyebrow::before {
+  content: ''; width: 5px; height: 5px;
+  background: var(--blue); border-radius: 50%;
+  animation: blink 1.8s ease infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.fa-h1 {
+  font-family: var(--font);
+  font-size: clamp(36px,7vw,68px);
+  font-weight: 900; line-height: 0.95;
+  letter-spacing: -0.03em; margin-bottom: 10px;
+}
+.fa-h1 .b { color: var(--blue); }
+.fa-h1 .y { color: var(--yellow); -webkit-text-stroke: 1px #a87c00; }
+.fa-h1 .r { color: var(--red); }
+
+.fa-sub { font-size: 14px; color: var(--text2); }
+
+/* Full app stats */
+.fa-stats {
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 10px; margin-bottom: 20px;
+  animation: up 0.5s 0.06s ease both;
+}
+@media(max-width:560px){ .fa-stats { grid-template-columns: repeat(2,1fr); } }
+
+.fa-stat {
+  background: white; border: 1.5px solid var(--border);
+  border-radius: 18px; padding: 16px;
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+.fa-stat:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.07); }
+.fas-icon { font-size: 16px; margin-bottom: 8px; display: block; }
+.fas-num { font-family: var(--font); font-size: 24px; font-weight: 900; letter-spacing: -0.02em; line-height: 1; margin-bottom: 3px; }
+.fas-lbl { font-size: 9px; color: var(--text3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* Insight */
+.fa-insight {
+  display: none;
+  background: var(--blue-l); border: 1.5px solid rgba(37,99,255,0.18);
+  border-radius: 16px; padding: 14px 18px; margin-bottom: 12px;
+  gap: 10px; align-items: flex-start;
+  animation: up 0.4s ease both;
+}
+.fa-insight.show { display: flex; }
+.ins-dot { width: 7px; height: 7px; background: var(--blue); border-radius: 50%; flex-shrink:0; margin-top:4px; animation: blink 2s infinite; }
+.ins-head { font-family: var(--font); font-size: 11px; font-weight: 800; color: var(--blue); margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.06em; }
+.ins-body { font-size: 12px; color: #1d3fa8; line-height: 1.5; }
+
+.fa-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 12px; margin-bottom: 12px;
+}
+@media(max-width:560px){ .fa-grid { grid-template-columns: 1fr; } }
+
+.fa-card {
+  background: white; border: 1.5px solid var(--border);
+  border-radius: 22px; padding: 22px;
+  animation: up 0.5s ease both;
+  transition: box-shadow 0.18s;
+}
+.fa-card:hover { box-shadow: 0 4px 18px rgba(0,0,0,0.06); }
+
+.fac-lbl {
+  font-family: var(--font); font-size: 9px; font-weight: 800;
+  color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em;
+  margin-bottom: 16px; display: flex; align-items: center; gap: 6px;
+}
+.fac-lbl::after { content:''; flex:1; height:1px; background:var(--border); }
+
+.sleep-big { display: flex; align-items: baseline; gap: 6px; margin-bottom: 12px; }
+.sleep-inp-big {
+  font-family: var(--font); font-size: 60px; font-weight: 900;
+  letter-spacing: -0.04em; color: var(--blue);
+  background: transparent; border: none; outline: none;
+  width: 140px; -moz-appearance: textfield;
+}
+.sleep-inp-big::placeholder { color: #b8ccff; }
+.sleep-inp-big::-webkit-inner-spin-button,
+.sleep-inp-big::-webkit-outer-spin-button { -webkit-appearance: none; }
+.sleep-unit-big { font-size: 13px; color: var(--text3); padding-bottom: 8px; }
+
+.fa-range {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 4px; border-radius: 99px; outline: none; cursor: pointer;
+  background: linear-gradient(90deg, var(--blue) calc(var(--p,30)*1%), var(--blue-l) calc(var(--p,30)*1%));
+}
+.fa-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: white; border: 2px solid var(--blue);
+  box-shadow: 0 2px 8px rgba(37,99,255,0.25);
+  cursor: pointer; transition: transform 0.12s;
+}
+.fa-range::-webkit-slider-thumb:hover { transform: scale(1.12); }
+
+.fa-range-ends { display: flex; justify-content: space-between; margin: 5px 0 14px; }
+.fa-range-ends span { font-size: 10px; color: var(--text3); }
+
+.fa-qrow { display: flex; gap: 6px; flex-wrap: wrap; }
+.fa-qb {
+  background: var(--blue-l); border: none; border-radius: 99px;
+  padding: 5px 12px; font-family: var(--font);
+  font-size: 11px; font-weight: 700; color: var(--blue);
+  cursor: pointer; transition: all 0.12s;
+}
+.fa-qb:hover { background: var(--blue); color: white; transform: translateY(-1px); }
+
+/* Full app eff */
+.fa-eff { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
+.fa-eff-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 13px; background: #f9fafb;
+  border: 1.5px solid var(--border); border-radius: 14px;
+  cursor: pointer; transition: all 0.14s; width: 100%;
+}
+.fa-eff-item:hover { border-color: #d1d5db; transform: translateX(2px); }
+.fa-eff-item.sel { background: var(--sel-bg); border-color: var(--sel-border); transform: translateX(4px); }
+.fai-emo { font-size: 18px; }
+.fai-name { font-family: var(--font); font-size: 13px; font-weight: 700; flex:1; color: var(--text); }
+.fai-desc { font-size: 10px; color: var(--text3); margin-top: 1px; }
+.fai-dot {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 1.5px solid var(--border); font-size: 9px;
+  display: flex; align-items: center; justify-content: center;
+  color: transparent; transition: all 0.12s;
+}
+.fa-eff-item.sel .fai-dot { background: var(--sel-accent); border-color: var(--sel-accent); color: white; }
+
+.fa-log-btn {
+  width: 100%; padding: 14px; background: var(--blue); color: white;
+  border: none; border-radius: 14px; font-family: var(--font);
+  font-size: 15px; font-weight: 800; cursor: pointer;
+  box-shadow: 0 4px 16px rgba(37,99,255,0.25);
+  transition: all 0.14s; letter-spacing: 0.01em;
+}
+.fa-log-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(37,99,255,0.35); }
+.fa-log-btn:active { transform: scale(0.98); }
+
+.fa-chart-card { margin-bottom: 12px; animation-delay: 0.14s; }
+.fa-hist-card { animation-delay: 0.18s; }
+
+.fa-empty {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 10px; padding: 40px 24px;
+}
+.fa-empty-icon {
+  width: 52px; height: 52px; border-radius: 16px;
+  background: var(--blue-l);
+  display: flex; align-items: center; justify-content: center; font-size: 22px;
+}
+.fa-empty-txt { font-size: 12px; color: var(--text3); text-align: center; line-height: 1.5; }
+
+.fa-hist-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.fa-clr {
+  font-family: var(--font); font-size: 10px; font-weight: 700;
+  color: var(--text3); background: none;
+  border: 1.5px solid var(--border); border-radius: 99px;
+  padding: 4px 11px; cursor: pointer; transition: all 0.12s;
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.fa-clr:hover { border-color: var(--red); color: var(--red); }
+
+.fa-h-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid #f3f4f6;
+}
+.fa-h-row:last-child { border-bottom: none; }
+.fa-h-sleep { font-family: var(--font); font-size: 20px; font-weight: 900; color: var(--blue); min-width: 44px; }
+.fa-h-unit { font-size: 9px; color: var(--text3); }
+.fa-h-div { width: 1px; height: 24px; background: var(--border); }
+.fa-h-emo { font-size: 16px; }
+.fa-h-name { font-family: var(--font); font-size: 12px; font-weight: 700; }
+.fa-h-desc { font-size: 10px; color: var(--text3); margin-top: 1px; }
+.fa-h-date { font-size: 9px; color: var(--text3); margin-left: auto; font-weight: 500; }
+.fa-no-hist { font-size: 12px; color: var(--text3); text-align: center; padding: 24px 0; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 28px; left: 50%;
+  transform: translateX(-50%) translateY(14px);
+  background: var(--text); color: white;
+  border-radius: 99px; padding: 10px 22px;
+  font-family: var(--font); font-size: 13px; font-weight: 700;
+  opacity: 0; transition: all 0.35s cubic-bezier(.34,1.56,.64,1);
+  pointer-events: none; z-index: 9999;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.2);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@keyframes up {
+  from { opacity:0; transform: translateY(12px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<!-- ═════════════════════════════
+     PHONE MOCKUPS
+═════════════════════════════ -->
+<div class="scene-label">Widget simulation — what Alex sees without opening the app</div>
+
+<div class="phones-row">
+
+  <!-- PHONE 1: LOCK SCREEN -->
+  <div class="phone-col">
+    <div class="phone-col-label">Lock screen</div>
+    <div class="phone" id="phone-lock">
+      <div class="screen">
+        <div class="island"></div>
+        <div class="statusbar">
+          <div class="s-time" style="color:white">10:00</div>
+          <div class="s-icons">
+            <svg width="14" height="10" viewBox="0 0 14 10" fill="white" opacity="0.8">
+              <rect x="0" y="3" width="2.5" height="7" rx="1"/>
+              <rect x="4" y="1.5" width="2.5" height="8.5" rx="1"/>
+              <rect x="8" y="0" width="2.5" height="10" rx="1"/>
+              <rect x="12" y="0" width="2" height="10" rx="1" opacity="0.3"/>
+            </svg>
+            <svg width="22" height="10" viewBox="0 0 22 10" fill="none">
+              <rect x="0.5" y="0.5" width="18" height="9" rx="2.5" stroke="white" stroke-opacity="0.5"/>
+              <rect x="2" y="2" width="12" height="6" rx="1.5" fill="white"/>
+              <path d="M20 3v4a1.5 1.5 0 000-4z" fill="white" opacity="0.4"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Lock screen content -->
+        <div class="lock-screen">
+          <div class="lock-date">Friday, March 26</div>
+          <div class="lock-time">10:00</div>
+
+          <!-- Widget 1: Sleep trend bar chart -->
+          <div class="lock-widget">
+            <div class="lw-top">
+              <div class="lw-brand">
+                <div class="lw-icon">CR</div>
+                <div class="lw-name">Cognitive ROI</div>
+              </div>
+              <div class="lw-tag">This week</div>
+            </div>
+            <div class="lw-chart">
+              <div class="lw-bar-wrap"><div class="lw-bar" style="height:40%;background:rgba(37,99,255,0.45)"></div><div class="lw-bar-lbl">M</div></div>
+              <div class="lw-bar-wrap"><div class="lw-bar" style="height:50%;background:rgba(37,99,255,0.45)"></div><div class="lw-bar-lbl">T</div></div>
+              <div class="lw-bar-wrap"><div class="lw-bar" style="height:55%;background:rgba(37,99,255,0.45)"></div><div class="lw-bar-lbl">W</div></div>
+              <div class="lw-bar-wrap"><div class="lw-bar" style="height:47%;background:rgba(37,99,255,0.45)"></div><div class="lw-bar-lbl">T</div></div>
+              <div class="lw-bar-wrap"><div class="lw-bar" style="height:62%;background:#2563ff"></div><div class="lw-bar-lbl" style="color:rgba(255,255,255,0.7)">F</div></div>
+              <div class="lw-bar-wrap"><div class="lw-bar" style="height:12%;background:rgba(255,255,255,0.1)"></div><div class="lw-bar-lbl">S</div></div>
+              <div class="lw-bar-wrap"><div class="lw-bar" style="height:12%;background:rgba(255,255,255,0.1)"></div><div class="lw-bar-lbl">S</div></div>
+            </div>
+            <div class="lw-stats">
+              <div class="lw-stat">
+                <div class="lw-stat-num" style="color:#2563ff">5.2h</div>
+                <div class="lw-stat-lbl">avg sleep</div>
+              </div>
+              <div class="lw-stat">
+                <div class="lw-stat-num" style="color:#ffd323">3.1</div>
+                <div class="lw-stat-lbl">avg energy</div>
+              </div>
+              <div class="lw-stat">
+                <div class="lw-stat-num" style="color:#00c896">+1.7h</div>
+                <div class="lw-stat-lbl">vs week 1</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Widget 2: Week progress + correlation -->
+          <div class="lock-widget-sq">
+            <div class="lw-week">
+              <div class="lw-week-title">Week 3 progress</div>
+              <div class="lw-week-dots">
+                <div class="lw-dot dot-done"></div>
+                <div class="lw-dot dot-done"></div>
+                <div class="lw-dot dot-done"></div>
+                <div class="lw-dot dot-done"></div>
+                <div class="lw-dot dot-today"></div>
+                <div class="lw-dot dot-empty"></div>
+                <div class="lw-dot dot-empty"></div>
+              </div>
+            </div>
+            <div class="lw-divider"></div>
+            <div class="lw-corr-block">
+              <div class="lw-corr-num">+.72</div>
+              <div class="lw-corr-lbl">correlation</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- PHONE 2: HOME SCREEN -->
+  <div class="phone-col">
+    <div class="phone-col-label">Home screen</div>
+    <div class="phone" id="phone-home">
+      <div class="screen">
+        <div class="island"></div>
+        <div class="statusbar">
+          <div class="s-time" style="color:white">10:00</div>
+          <div class="s-icons">
+            <svg width="14" height="10" viewBox="0 0 14 10" fill="white" opacity="0.8">
+              <rect x="0" y="3" width="2.5" height="7" rx="1"/>
+              <rect x="4" y="1.5" width="2.5" height="8.5" rx="1"/>
+              <rect x="8" y="0" width="2.5" height="10" rx="1"/>
+              <rect x="12" y="0" width="2" height="10" rx="1" opacity="0.3"/>
+            </svg>
+            <svg width="22" height="10" viewBox="0 0 22 10" fill="none">
+              <rect x="0.5" y="0.5" width="18" height="9" rx="2.5" stroke="white" stroke-opacity="0.5"/>
+              <rect x="2" y="2" width="12" height="6" rx="1.5" fill="white"/>
+              <path d="M20 3v4a1.5 1.5 0 000-4z" fill="white" opacity="0.4"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Home screen -->
+        <div class="home-screen">
+
+          <!-- 2x2 Big widget -->
+          <div class="hw-square show">
+            <div class="hw-top">
+              <div class="hw-brand">
+                <div class="hw-icon">CR</div>
+                <div class="hw-name">Cognitive ROI</div>
+              </div>
+              <div class="hw-time">Week 3 · Fri</div>
+            </div>
+
+            <!-- 3 stat mini cards -->
+            <div class="hw-stats">
+              <div class="hw-stat">
+                <div class="hw-stat-num" style="color:#2563ff">5.2h</div>
+                <div class="hw-stat-lbl">avg sleep</div>
+              </div>
+              <div class="hw-stat">
+                <div class="hw-stat-num" style="color:#ffd323">3.1</div>
+                <div class="hw-stat-lbl">energy</div>
+              </div>
+              <div class="hw-stat">
+                <div class="hw-stat-num" style="color:#00c896">.72</div>
+                <div class="hw-stat-lbl">r value</div>
+              </div>
+            </div>
+
+            <!-- Bar chart -->
+            <div class="hw-chart-wrap">
+              <div class="hw-bar-col"><div class="hw-bar" style="height:42%;background:rgba(37,99,255,0.4)"></div><div class="hw-bar-day">M</div></div>
+              <div class="hw-bar-col"><div class="hw-bar" style="height:52%;background:rgba(37,99,255,0.4)"></div><div class="hw-bar-day">T</div></div>
+              <div class="hw-bar-col"><div class="hw-bar" style="height:58%;background:rgba(37,99,255,0.4)"></div><div class="hw-bar-day">W</div></div>
+              <div class="hw-bar-col"><div class="hw-bar" style="height:48%;background:rgba(37,99,255,0.4)"></div><div class="hw-bar-day">T</div></div>
+              <div class="hw-bar-col"><div class="hw-bar" style="height:64%;background:#2563ff"></div><div class="hw-bar-day" style="color:rgba(255,255,255,0.7)">F</div></div>
+              <div class="hw-bar-col"><div class="hw-bar" style="height:10%;background:rgba(255,255,255,0.08)"></div><div class="hw-bar-day">S</div></div>
+              <div class="hw-bar-col"><div class="hw-bar" style="height:10%;background:rgba(255,255,255,0.08)"></div><div class="hw-bar-day">S</div></div>
+            </div>
+
+            <!-- Week dots -->
+            <div class="hw-week-row">
+              <div class="hw-wk-dot wk-done"></div>
+              <div class="hw-wk-dot wk-done"></div>
+              <div class="hw-wk-dot wk-done"></div>
+              <div class="hw-wk-dot wk-done"></div>
+              <div class="hw-wk-dot wk-today"></div>
+              <div class="hw-wk-dot wk-empty"></div>
+              <div class="hw-wk-dot wk-empty"></div>
+            </div>
+          </div>
+
+          <!-- Two small 1x1 widgets -->
+          <div class="hw-smalls show">
+            <div class="hw-small">
+              <div class="hw-small-label">Sleep tonight</div>
+              <div class="hw-small-num" style="color:#2563ff">5h</div>
+              <div class="hw-small-sub">logged today ✓</div>
+            </div>
+            <div class="hw-small">
+              <div class="hw-small-label">Energy today</div>
+              <div class="hw-small-num" style="color:#ffd323">3/5</div>
+              <div class="hw-small-sub">🙂 okay</div>
+            </div>
+          </div>
+
+          <!-- App icons -->
+          <div class="home-app-grid show">
+            <div class="home-app-icon"><div class="h-ai-box" style="background:rgba(37,99,255,0.2)">💬</div><div class="h-ai-lbl">Messages</div></div>
+            <div class="home-app-icon"><div class="h-ai-box" style="background:rgba(255,211,35,0.2)">📷</div><div class="h-ai-lbl">Camera</div></div>
+            <div class="home-app-icon"><div class="h-ai-box" style="background:rgba(255,59,59,0.2)">🎵</div><div class="h-ai-lbl">Music</div></div>
+            <div class="home-app-icon"><div class="h-ai-box" style="background:rgba(0,200,150,0.2)">📖</div><div class="h-ai-lbl">Notes</div></div>
+          </div>
+
+          <!-- App screen slides up on tap -->
+          <div class="app-screen" id="app-screen">
+            <div class="app-topbar">
+              <div class="app-topbar-title">Cognitive ROI</div>
+              <button class="app-close" onclick="closeApp()">✕</button>
+            </div>
+            <div class="app-inner">
+              <div class="app-mini-stats">
+                <div class="ams"><div class="ams-num" style="color:var(--blue)" id="mSleep">—</div><div class="ams-lbl">Avg Sleep</div></div>
+                <div class="ams"><div class="ams-num" style="color:var(--orange)" id="mEff">—</div><div class="ams-lbl">Avg Eff.</div></div>
+                <div class="ams"><div class="ams-num" style="color:var(--green)" id="mCorr">—</div><div class="ams-lbl">r value</div></div>
+              </div>
+
+              <div class="acard">
+                <div class="acard-lbl">Sleep</div>
+                <div class="sleep-row">
+                  <input class="sleep-inp" type="number" id="msleep" step="0.5" min="0" max="24" placeholder="7.5" oninput="mSyncSlider()">
+                  <span class="sleep-unit2">hrs</span>
+                </div>
+                <input type="range" class="ar-blue" id="mSlider" min="0" max="12" step="0.5" value="0" oninput="mSyncFromSlider()">
+                <div class="range-ends"><span>0h</span><span>12h</span></div>
+                <div class="qrow">
+                  <button class="qb" onclick="mSetS(5)">5h</button>
+                  <button class="qb" onclick="mSetS(6)">6h</button>
+                  <button class="qb" onclick="mSetS(7)">7h</button>
+                  <button class="qb" onclick="mSetS(8)">8h</button>
+                </div>
+              </div>
+
+              <div class="acard">
+                <div class="acard-lbl">Effectiveness</div>
+                <div class="eff-list">
+                  <button class="eff-item" data-v="1" onclick="mSelEff(1)" style="--sel-bg:#fff0f2;--sel-border:#ffb3be;--sel-accent:#ff3b3b"><span class="ei-emo">😵</span><div class="ei-name">Awful</div><div class="ei-dot">✓</div></button>
+                  <button class="eff-item" data-v="2" onclick="mSelEff(2)" style="--sel-bg:#fff8e0;--sel-border:#ffd966;--sel-accent:#e6a800"><span class="ei-emo">😐</span><div class="ei-name">Poor</div><div class="ei-dot">✓</div></button>
+                  <button class="eff-item" data-v="3" onclick="mSelEff(3)" style="--sel-bg:#eef4ff;--sel-border:#93b4ff;--sel-accent:#2563ff"><span class="ei-emo">🙂</span><div class="ei-name">Okay</div><div class="ei-dot">✓</div></button>
+                  <button class="eff-item" data-v="4" onclick="mSelEff(4)" style="--sel-bg:#e6faf4;--sel-border:#6edfc0;--sel-accent:#00c896"><span class="ei-emo">💪</span><div class="ei-name">Good</div><div class="ei-dot">✓</div></button>
+                  <button class="eff-item" data-v="5" onclick="mSelEff(5)" style="--sel-bg:#f3edff;--sel-border:#b99dff;--sel-accent:#7c3aff"><span class="ei-emo">🚀</span><div class="ei-name">Peak!</div><div class="ei-dot">✓</div></button>
+                </div>
+                <button class="log-btn" onclick="mLog()">Log today →</button>
+              </div>
+
+              <div class="acard">
+                <div class="acard-lbl">Chart</div>
+                <div id="mEmpty" class="empty-sm">
+                  <div class="empty-sm-icon">📊</div>
+                  <div class="empty-sm-txt">Log entries to see your sleep vs effectiveness pattern.</div>
+                </div>
+                <canvas id="mChart" style="display:none;max-height:180px;"></canvas>
+              </div>
+
+              <div class="acard">
+                <div class="hist-top">
+                  <div class="acard-lbl" style="margin:0">History</div>
+                  <button class="clr-btn" onclick="mClear()">Clear</button>
+                </div>
+                <div id="mHist"><div class="no-hist">No entries yet.</div></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <button class="ctrl active" onclick="openApp()" style="margin-top:4px">Open app →</button>
+  </div>
+
+</div>
+
+<!-- ═════════════════════════════
+     FULL APP (desktop view)
+═════════════════════════════ -->
+<div class="scene-label" style="margin-top:12px">Full app — complete data view</div>
+
+<div class="full-app">
+
+  <div class="fa-header">
+    <div class="fa-eyebrow">Sleep Intelligence</div>
+    <div class="fa-h1"><span class="b">Cognitive</span> <span class="y">ROI</span> <span class="r">tracker</span></div>
+    <div class="fa-sub">Does more sleep actually make you sharper? Find out.</div>
+  </div>
+
+  <div class="fa-stats">
+    <div class="fa-stat"><span class="fas-icon">📋</span><div class="fas-num" id="statCount" style="color:var(--text)">0</div><div class="fas-lbl">Entries</div></div>
+    <div class="fa-stat"><span class="fas-icon">🌙</span><div class="fas-num" id="statSleep" style="color:var(--blue)">—</div><div class="fas-lbl">Avg Sleep</div></div>
+    <div class="fa-stat"><span class="fas-icon">⚡</span><div class="fas-num" id="statEff" style="color:var(--orange)">—</div><div class="fas-lbl">Avg Effect.</div></div>
+    <div class="fa-stat"><span class="fas-icon">📈</span><div class="fas-num" id="statCorr" style="color:var(--green)">—</div><div class="fas-lbl">Correlation</div></div>
+  </div>
+
+  <div class="fa-insight" id="faInsight">
+    <div class="ins-dot"></div>
+    <div><div class="ins-head">Pattern detected</div><div class="ins-body" id="insightTxt">—</div></div>
+  </div>
+
+  <div class="fa-grid">
+    <div class="fa-card" style="animation-delay:0.08s">
+      <div class="fac-lbl">Sleep duration</div>
+      <div class="sleep-big">
+        <input class="sleep-inp-big" type="number" id="faSleep" step="0.5" min="0" max="24" placeholder="7.5" oninput="faSync()">
+        <span class="sleep-unit-big">hrs</span>
+      </div>
+      <input type="range" class="fa-range" id="faSlider" min="0" max="12" step="0.5" value="0" oninput="faSyncSlider()">
+      <div class="fa-range-ends"><span>0h</span><span>12h</span></div>
+      <div class="fa-qrow">
+        <button class="fa-qb" onclick="faSetS(4)">4h</button>
+        <button class="fa-qb" onclick="faSetS(5)">5h</button>
+        <button class="fa-qb" onclick="faSetS(6)">6h</button>
+        <button class="fa-qb" onclick="faSetS(7)">7h</button>
+        <button class="fa-qb" onclick="faSetS(8)">8h</button>
+        <button class="fa-qb" onclick="faSetS(9)">9h</button>
+      </div>
+    </div>
+
+    <div class="fa-card" style="animation-delay:0.12s">
+      <div class="fac-lbl">Study effectiveness</div>
+      <div class="fa-eff">
+        <button class="fa-eff-item" data-v="1" onclick="faSelEff(1)" style="--sel-bg:#fff0f2;--sel-border:#ffb3be;--sel-accent:#ff3b3b"><span class="fai-emo">😵</span><div><div class="fai-name">Awful</div><div class="fai-desc">can barely focus</div></div><div class="fai-dot">✓</div></button>
+        <button class="fa-eff-item" data-v="2" onclick="faSelEff(2)" style="--sel-bg:#fff8e0;--sel-border:#ffd966;--sel-accent:#e6a800"><span class="fai-emo">😐</span><div><div class="fai-name">Poor</div><div class="fai-desc">distracted, foggy</div></div><div class="fai-dot">✓</div></button>
+        <button class="fa-eff-item" data-v="3" onclick="faSelEff(3)" style="--sel-bg:#eef4ff;--sel-border:#93b4ff;--sel-accent:#2563ff"><span class="fai-emo">🙂</span><div><div class="fai-name">Okay</div><div class="fai-desc">getting through it</div></div><div class="fai-dot">✓</div></button>
+        <button class="fa-eff-item" data-v="4" onclick="faSelEff(4)" style="--sel-bg:#e6faf4;--sel-border:#6edfc0;--sel-accent:#00c896"><span class="fai-emo">💪</span><div><div class="fai-name">Good</div><div class="fai-desc">sharp and steady</div></div><div class="fai-dot">✓</div></button>
+        <button class="fa-eff-item" data-v="5" onclick="faSelEff(5)" style="--sel-bg:#f3edff;--sel-border:#b99dff;--sel-accent:#7c3aff"><span class="fai-emo">🚀</span><div><div class="fai-name">Peak!</div><div class="fai-desc">locked in, flowing</div></div><div class="fai-dot">✓</div></button>
+      </div>
+      <button class="fa-log-btn" onclick="faLog()">Log today →</button>
+    </div>
+  </div>
+
+  <div class="fa-card fa-chart-card">
+    <div class="fac-lbl">Sleep vs effectiveness scatter</div>
+    <div id="faEmpty" class="fa-empty">
+      <div class="fa-empty-icon">📊</div>
+      <div class="fa-empty-txt">Log your first entry to see your pattern emerge.</div>
+    </div>
+    <canvas id="faChart" style="display:none;max-height:280px;"></canvas>
+  </div>
+
+  <div class="fa-card fa-hist-card">
+    <div class="fa-hist-top">
+      <div class="fac-lbl" style="margin:0">Recent entries</div>
+      <button class="fa-clr" onclick="faClear()">Clear all</button>
+    </div>
+    <div id="faHist"><div class="fa-no-hist">No entries yet — start logging!</div></div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── SHARED DATA ── */
+let data = JSON.parse(localStorage.getItem("cogROI_v1")) || [];
+
+const meta = {
+  1:{emoji:'😵',label:'Awful', desc:'can barely focus',  color:'#ff3b3b'},
+  2:{emoji:'😐',label:'Poor',  desc:'distracted, foggy', color:'#e6a800'},
+  3:{emoji:'🙂',label:'Okay',  desc:'getting through it',color:'#2563ff'},
+  4:{emoji:'💪',label:'Good',  desc:'sharp and steady',  color:'#00c896'},
+  5:{emoji:'🚀',label:'Peak!', desc:'locked in, flowing',color:'#7c3aff'},
+};
+
+function save() { localStorage.setItem("cogROI_v1", JSON.stringify(data)); }
+function toast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+function pearson(arr) {
+  if(arr.length<2) return null;
+  const xs=arr.map(d=>d.sleep), ys=arr.map(d=>d.effect);
+  const mx=xs.reduce((a,b)=>a+b)/xs.length, my=ys.reduce((a,b)=>a+b)/ys.length;
+  const num=xs.reduce((s,x,i)=>s+(x-mx)*(ys[i]-my),0);
+  const den=Math.sqrt(xs.reduce((s,x)=>s+(x-mx)**2,0)*ys.reduce((s,y)=>s+(y-my)**2,0));
+  return den===0?0:num/den;
+}
+
+/* ── PHONE APP ── */
+function openApp() { document.getElementById('app-screen').classList.add('open'); mRender(); }
+function closeApp() { document.getElementById('app-screen').classList.remove('open'); }
+
+let mSelEffVal=null;
+
+function mSetS(v){ document.getElementById('msleep').value=v; mSyncSlider(); }
+function mSyncSlider(){
+  const v=Math.min(parseFloat(document.getElementById('msleep').value)||0,12);
+  const sl=document.getElementById('mSlider'); sl.value=v;
+  const p=(v/12)*100;
+  sl.style.background=`linear-gradient(90deg,var(--blue) ${p}%,var(--blue-l) ${p}%)`;
+}
+function mSyncFromSlider(){
+  const v=parseFloat(document.getElementById('mSlider').value);
+  document.getElementById('msleep').value=v;
+  const p=(v/12)*100;
+  document.getElementById('mSlider').style.background=`linear-gradient(90deg,var(--blue) ${p}%,var(--blue-l) ${p}%)`;
+}
+function mSelEff(v){
+  mSelEffVal=v;
+  document.querySelectorAll('#app-screen .eff-item').forEach(b=>b.classList.remove('sel'));
+  document.querySelector(`#app-screen .eff-item[data-v="${v}"]`).classList.add('sel');
+}
+function mLog(){
+  const sleep=parseFloat(document.getElementById('msleep').value);
+  if(!sleep||sleep<0||sleep>24){toast('⚠ Enter valid sleep hours');return;}
+  if(!mSelEffVal){toast('⚠ Pick effectiveness level');return;}
+  data.push({sleep,effect:mSelEffVal,ts:Date.now()});
+  save();
+  document.getElementById('msleep').value='';
+  document.getElementById('mSlider').value=0; mSyncSlider();
+  document.querySelectorAll('#app-screen .eff-item').forEach(b=>b.classList.remove('sel'));
+  mSelEffVal=null;
+  toast('✓ Logged!');
+  mRender(); faRender();
+}
+function mClear(){
+  if(!data.length)return;
+  if(confirm('Clear all?')){ data=[]; save(); mRender(); faRender(); }
+}
+function mRender(){
+  const r=pearson(data);
+  document.getElementById('mSleep').textContent=data.length?(data.reduce((a,b)=>a+b.sleep,0)/data.length).toFixed(1)+'h':'—';
+  document.getElementById('mEff').textContent=data.length?(data.reduce((a,b)=>a+b.effect,0)/data.length).toFixed(1):'—';
+  document.getElementById('mCorr').textContent=r!==null?r.toFixed(2):'—';
+
+  const c=document.getElementById('mChart'),e=document.getElementById('mEmpty');
+  if(!data.length){ c.style.display='none'; e.style.display='flex'; if(window._mc){window._mc.destroy();window._mc=null;} }
+  else {
+    c.style.display='block'; e.style.display='none';
+    if(window._mc) window._mc.destroy();
+    window._mc=new Chart(c.getContext('2d'),chartConfig('_mc'));
+  }
+  const list=document.getElementById('mHist');
+  if(!data.length){ list.innerHTML='<div class="no-hist">No entries yet.</div>'; return; }
+  list.innerHTML=[...data].reverse().slice(0,8).map(d=>{
+    const m=meta[d.effect],dt=d.ts?new Date(d.ts).toLocaleDateString('en-SG',{month:'short',day:'numeric'}):'';
+    return `<div class="h-row"><div><span class="h-sleep-num">${d.sleep}</span><span class="h-unit">h</span></div><div class="h-div"></div><span class="h-emo">${m.emoji}</span><div style="flex:1"><div class="h-name" style="color:${m.color}">${m.label}</div></div><span class="h-date">${dt}</span></div>`;
+  }).join('');
+}
+
+/* ── FULL APP ── */
+let faSelEffVal=null;
+function faSetS(v){ document.getElementById('faSleep').value=v; faSync(); }
+function faSync(){
+  const v=Math.min(parseFloat(document.getElementById('faSleep').value)||0,12);
+  const sl=document.getElementById('faSlider'); sl.value=v;
+  const p=(v/12)*100;
+  sl.style.background=`linear-gradient(90deg,var(--blue) ${p}%,var(--blue-l) ${p}%)`;
+}
+function faSyncSlider(){
+  const v=parseFloat(document.getElementById('faSlider').value);
+  document.getElementById('faSleep').value=v;
+  const p=(v/12)*100;
+  document.getElementById('faSlider').style.background=`linear-gradient(90deg,var(--blue) ${p}%,var(--blue-l) ${p}%)`;
+}
+function faSelEff(v){
+  faSelEffVal=v;
+  document.querySelectorAll('.fa-eff-item').forEach(b=>b.classList.remove('sel'));
+  document.querySelector(`.fa-eff-item[data-v="${v}"]`).classList.add('sel');
+}
+function faLog(){
+  const sleep=parseFloat(document.getElementById('faSleep').value);
+  if(!sleep||sleep<0||sleep>24){toast('⚠ Enter valid sleep hours');return;}
+  if(!faSelEffVal){toast('⚠ Pick effectiveness level');return;}
+  data.push({sleep,effect:faSelEffVal,ts:Date.now()});
+  save();
+  document.getElementById('faSleep').value='';
+  document.getElementById('faSlider').value=0; faSync();
+  document.querySelectorAll('.fa-eff-item').forEach(b=>b.classList.remove('sel'));
+  faSelEffVal=null;
+  toast('✓ Logged!');
+  faRender(); mRender();
+}
+function faClear(){
+  if(!data.length)return;
+  if(confirm('Clear all entries?')){ data=[]; save(); faRender(); mRender(); }
+}
+
+function chartConfig(){
+  return {
+    type:'scatter',
+    data:{datasets:[{
+      data:data.map(d=>({x:d.sleep,y:d.effect})),
+      pointBackgroundColor:data.map(d=>meta[d.effect].color),
+      pointBorderColor:'#fff',
+      pointBorderWidth:2,
+      pointRadius:9,pointHoverRadius:12,
+    }]},
+    options:{
+      responsive:true,animation:{duration:400},
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'#fff',borderColor:'#e5e7eb',borderWidth:1.5,
+          titleColor:'#6b7280',bodyColor:'#0f0f10',
+          titleFont:{family:'Archivo',size:11},
+          bodyFont:{family:'Archivo',size:13},
+          padding:12,cornerRadius:12,
+          callbacks:{
+            title:i=>`Sleep: ${i[0].raw.x}h`,
+            label:i=>`${meta[i.raw.y].emoji} ${meta[i.raw.y].label} (${i.raw.y}/5)`
+          }
+        }
+      },
+      scales:{
+        x:{title:{display:true,text:'Sleep (hours)',color:'#b0b7c3',font:{family:'Archivo',size:11}},grid:{color:'#f3f4f6'},border:{display:false},ticks:{color:'#b0b7c3',font:{family:'Archivo',size:10}},min:0},
+        y:{title:{display:true,text:'Effectiveness',color:'#b0b7c3',font:{family:'Archivo',size:11}},grid:{color:'#f3f4f6'},border:{display:false},ticks:{color:'#b0b7c3',font:{family:'Archivo',size:11},stepSize:1,callback:v=>({1:'😵',2:'😐',3:'🙂',4:'💪',5:'🚀'}[v]||v)},min:1,max:5}
+      }
+    }
+  };
+}
+
+function faRender(){
+  document.getElementById('statCount').textContent=data.length;
+  const r=pearson(data);
+  if(data.length){
+    document.getElementById('statSleep').textContent=(data.reduce((a,b)=>a+b.sleep,0)/data.length).toFixed(1)+'h';
+    document.getElementById('statEff').textContent=(data.reduce((a,b)=>a+b.effect,0)/data.length).toFixed(1);
+    document.getElementById('statCorr').textContent=r!==null?r.toFixed(2):'—';
+    if(data.length>=5&&r!==null){
+      document.getElementById('faInsight').classList.add('show');
+      const txt=document.getElementById('insightTxt');
+      if(r>0.5) txt.textContent=`Strong positive correlation (r = ${r.toFixed(2)}) — more sleep, sharper mind. Your data confirms it.`;
+      else if(r>0.2) txt.textContent=`Moderate trend emerging (r = ${r.toFixed(2)}) — sleep seems to help. Keep logging.`;
+      else if(r<-0.2) txt.textContent=`Negative trend (r = ${r.toFixed(2)}) — other factors might be at play. Keep tracking.`;
+      else txt.textContent=`Weak pattern so far (r = ${r.toFixed(2)}) — log more entries to see a clearer picture.`;
+    }
+  } else {
+    ['statSleep','statEff','statCorr'].forEach(id=>document.getElementById(id).textContent='—');
+    document.getElementById('faInsight').classList.remove('show');
+  }
+
+  const c=document.getElementById('faChart'),e=document.getElementById('faEmpty');
+  if(!data.length){ c.style.display='none'; e.style.display='flex'; if(window._fc){window._fc.destroy();window._fc=null;} }
+  else {
+    c.style.display='block'; e.style.display='none';
+    if(window._fc) window._fc.destroy();
+    window._fc=new Chart(c.getContext('2d'),chartConfig());
+  }
+
+  const list=document.getElementById('faHist');
+  if(!data.length){ list.innerHTML='<div class="fa-no-hist">No entries yet — start logging!</div>'; return; }
+  list.innerHTML=[...data].reverse().slice(0,10).map(d=>{
+    const m=meta[d.effect],dt=d.ts?new Date(d.ts).toLocaleDateString('en-SG',{month:'short',day:'numeric'}):'';
+    return `<div class="fa-h-row">
+      <div><span class="fa-h-sleep">${d.sleep}</span><span class="fa-h-unit">h</span></div>
+      <div class="fa-h-div"></div>
+      <span class="fa-h-emo">${m.emoji}</span>
+      <div style="flex:1"><div class="fa-h-name" style="color:${m.color}">${m.label}</div><div class="fa-h-desc">${m.desc}</div></div>
+      <span class="fa-h-date">${dt}</span>
+    </div>`;
+  }).join('');
+}
+
+/* migrate old */
+const old=JSON.parse(localStorage.getItem("tracker_v2")||"[]");
+if(old.length&&!data.length){ data=old.map(d=>({sleep:d.sleep,effect:d.effect,ts:Date.now()})); save(); }
+
+faRender();
+</script>
+</body>
+</html>
